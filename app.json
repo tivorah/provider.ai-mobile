@@ -1,0 +1,45 @@
+{
+  "expo": {
+    "name": "VivaWorkbench",
+    "slug": "provider-ai-roster",
+    "scheme": "providerai",
+    "version": "0.1.0",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "ai.provider.roster"
+    },
+    "android": {
+      "package": "ai.provider.roster",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#ffffff"
+      }
+    },
+    "plugins": [
+      "expo-secure-store",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Allow VivaWorkbench to record voice shift notes."
+        }
+      ],
+      "expo-asset",
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow VivaWorkbench to attach photos of receipts to your expense claims.",
+          "cameraPermission": "Allow VivaWorkbench to take photos of receipts for your expense claims."
+        }
+      ],
+      "expo-status-bar"
+    ],
+    "icon": "./assets/icon.png"
+  }
+}
