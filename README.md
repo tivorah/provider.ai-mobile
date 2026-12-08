@@ -4,7 +4,7 @@ An Expo worker app for support workers: assigned shifts, clock in/out, and shift
 
 1. Start the API with a migrated PostgreSQL database.
 2. Copy `.env.example` to `.env` and set `EXPO_PUBLIC_API_URL` to the API address reachable from the simulator or physical device. Use HTTPS outside local development. On a physical device, `localhost` refers to the device.
-3. Run `npm run start --workspace @provider-ai/mobile` from the repository root.
+3. Run `npm run start --workspace @vivaworkbench/mobile` from the repository root.
 4. Sign in with a support worker account (any role with the `roster.perform` permission) linked to an employee record with the same email address.
 
 ## What workers can do
