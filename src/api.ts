@@ -90,6 +90,8 @@ export interface Page<T> { data: T[]; meta: { total: number; limit: number; offs
 // ── Businesses and access codes ──────────────────────────────────────────────
 export interface Workspace { id: string; name: string; slug: string; role: string; roleName: string; worksShifts: boolean; contactEmail: string | null }
 export interface Workspaces { current: string; linkedThrough: string; workerLimit: number; workerCount: number; workspaces: Workspace[] }
+export interface MergeBusiness { id: string; name: string; outcome: "moves" | "both"; role: string; switchedOff: boolean }
+export interface MergePreview { other: { name: string; email: string }; businesses: MergeBusiness[]; records: number; blocks: Array<{ code: string; message: string }>; confirmBy: string }
 export interface AccessCodeCheck { organisationName: string; firstName: string; lastName: string; email: string; accountExists: boolean; expiresAt: string }
 /** "7kq4 m9xp2h" → "7KQ4-M9XP-2H" as the worker types. */
 export function formatAccessCode(value: string) {
@@ -267,6 +269,16 @@ export const workerApi = {
   signInWithCode: (input: { code: string; email: string; password: string }) =>
     request<{ token: string; user: Principal }>("/v1/auth/access-code/sign-in", { method: "POST", body: { ...input, mobile: true } }),
   redeemCode: (token: string, code: string) => request<Principal & { alreadyMember?: boolean }>("/v1/auth/access-code/redeem", { method: "POST", body: { code } }, token),
+
+  // Worker link codes, leaving a business, and combining two sign-ins (see the API's routes/worker-links.ts and routes/sign-in-merge.ts).
+  myLinkCode: (token: string) => request<{ waiting?: { createdAt: string; expiresAt: string }; days: number }>("/v1/me/link-code", {}, token),
+  makeLinkCode: (token: string) => request<{ code: string; createdAt: string; expiresAt: string }>("/v1/me/link-code", { method: "POST" }, token),
+  cancelLinkCode: (token: string) => request<{ cancelled: boolean }>("/v1/me/link-code", { method: "DELETE" }, token),
+  leaveBusiness: (token: string, organisationId: string) => request<{ left: string; upcoming: number; next?: Principal }>(`/v1/me/businesses/${encodeURIComponent(organisationId)}/leave`, { method: "POST" }, token),
+  startMerge: (token: string, email: string, password: string) => request<{ id: string; email: string; expiresAt: string; resendAfter: number }>("/v1/me/merge", { method: "POST", body: { email, password } }, token),
+  resendMerge: (token: string, id: string) => request<{ expiresAt: string; resendAfter: number; sendsLeft: number }>(`/v1/me/merge/${encodeURIComponent(id)}/resend`, { method: "POST" }, token),
+  verifyMerge: (token: string, id: string, code: string) => request<MergePreview>(`/v1/me/merge/${encodeURIComponent(id)}/verify`, { method: "POST", body: { code } }, token),
+  confirmMerge: (token: string, id: string) => request<{ otherEmail: string; businesses: MergeBusiness[]; records: number }>(`/v1/me/merge/${encodeURIComponent(id)}/confirm`, { method: "POST", body: {} }, token),
 
   paySummary: (token: string) => request<PaySummary>("/v1/me/pay-summary", {}, token),
   timesheets: (token: string, range: { from?: string; to?: string } = {}) => request<Timesheets>(`/v1/me/timesheets?${query(range)}`, {}, token),

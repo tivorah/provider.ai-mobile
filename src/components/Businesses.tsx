@@ -28,7 +28,7 @@ export function useBusinesses(active = true) {
  * Every business on this sign-in: the one showing is ticked, a tap switches to another. Businesses where the person
  * does not work shifts (a manager role) are listed but point to the web. Ends with "Add a business with a code".
  */
-export function BusinessList({ businesses, onPicked, onAdd }: { businesses: ReturnType<typeof useBusinesses>; onPicked?: () => void; onAdd: () => void }) {
+export function BusinessList({ businesses, onPicked, onAdd, onLeave }: { businesses: ReturnType<typeof useBusinesses>; onPicked?: () => void; onAdd: () => void; /** Shown as a Leave button on each business when there is more than one. */ onLeave?: (item: Workspace) => void }) {
   const { principal, switchBusiness } = useSession();
   const [switching, setSwitching] = useState<string | null>(null);
   const [problem, setProblem] = useState("");
@@ -58,6 +58,9 @@ export function BusinessList({ businesses, onPicked, onAdd }: { businesses: Retu
           <Text style={[styles.role, { color: current ? colors.primaryText : colors.muted }]} numberOfLines={1}>{current ? `Showing now · ${item.roleName}` : item.roleName}</Text>
         </View>
         {switching === item.id ? <ActivityIndicator color={colors.brand} /> : current ? <Icon name="checkmark-circle" size={24} color={colors.brand} /> : <Icon name="swap-horizontal" size={20} color={colors.subtle} />}
+        {onLeave && data.workspaces.length > 1 ? <Pressy accessibilityRole="button" accessibilityLabel={`Leave ${item.name}`} onPress={() => onLeave(item)} scaleTo={0.94} hitSlop={8} style={styles.leave}>
+          <Icon name="log-out-outline" size={15} color={colors.muted} /><Text style={styles.leaveText}>Leave</Text>
+        </Pressy> : null}
       </Pressy>;
     })}
     <Pressy accessibilityRole="button" accessibilityLabel="Add a business with a code" accessibilityHint={full ? "You have reached the most businesses for one sign-in" : undefined} onPress={onAdd} scaleTo={0.98} style={[styles.row, styles.add]}>
@@ -117,6 +120,8 @@ const styles = StyleSheet.create({
   handle: { alignSelf: "center", width: 42, height: 5, borderRadius: 3, backgroundColor: colors.borderStrong, marginBottom: space.md },
   subtitle: { marginBottom: space.md },
   scroll: { flexGrow: 0 }, scrollContent: { paddingBottom: space.sm },
+  leave: { flexDirection: "row", alignItems: "center", gap: 3, paddingHorizontal: 8, paddingVertical: 6, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border },
+  leaveText: { fontSize: 12, fontWeight: "700", color: colors.muted },
   chip: { flexDirection: "row", alignItems: "center", gap: 7, alignSelf: "flex-start", maxWidth: "100%", backgroundColor: colors.primarySoft, borderRadius: radius.pill, paddingLeft: 4, paddingRight: 12, paddingVertical: 4, borderWidth: 1, borderColor: colors.primaryTint },
   chipDot: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.brand, alignItems: "center", justifyContent: "center" },
   chipLetters: { color: colors.white, fontSize: 10.5, fontWeight: "800" },

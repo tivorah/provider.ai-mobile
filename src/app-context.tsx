@@ -14,6 +14,8 @@ export type Route =
   | { name: "incident"; incidentId: string }
   /** Add another business to this sign-in with the access code it gave. */
   | { name: "add-business" }
+  | { name: "link-code" }
+  | { name: "combine-sign-ins" }
   | { name: "payslip"; payslipId: string }
   /** Travel and expenses on a shift: see, change, add a receipt, or add something forgotten. */
   | { name: "claims"; shiftId: string; title?: string }

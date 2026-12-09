@@ -12,6 +12,8 @@ import { MyNotesScreen } from "./screens/MyNotesScreen";
 import { NoteDetailScreen } from "./screens/NoteDetailScreen";
 import { NoteEditorScreen } from "./screens/NoteEditorScreen";
 import { AddBusinessScreen } from "./screens/AddBusinessScreen";
+import { CombineSignInsScreen } from "./screens/CombineSignInsScreen";
+import { LinkCodeScreen } from "./screens/LinkCodeScreen";
 import { PayScreen } from "./screens/PayScreen";
 import { PayslipScreen } from "./screens/PayslipScreen";
 import { ClaimsScreen } from "./screens/ClaimsScreen";
@@ -67,6 +69,8 @@ function renderRoute(route: Route) {
     case "my-incidents": return <MyIncidentsScreen />;
     case "incident": return <IncidentDetailScreen incidentId={route.incidentId} />;
     case "add-business": return <AddBusinessScreen />;
+    case "link-code": return <LinkCodeScreen />;
+    case "combine-sign-ins": return <CombineSignInsScreen />;
     case "payslip": return <PayslipScreen payslipId={route.payslipId} />;
     case "availability": return <AvailabilityScreen />;
     case "claims": return <ClaimsScreen shiftId={route.shiftId} title={route.title} />;
