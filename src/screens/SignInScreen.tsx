@@ -9,6 +9,7 @@ import { FadeIn } from "../components/FadeIn";
 import { Icon } from "../components/Icon";
 import { Pressy } from "../components/Pressy";
 import { TextField } from "../components/TextField";
+import { openPrivacyPolicy, openTerms } from "../legal";
 import { colors, radius, space, type } from "../theme";
 import { AccessCodeFlow } from "./AccessCodeFlow";
 
@@ -158,6 +159,7 @@ export function SignInScreen({ onSignedIn, notice }: { onSignedIn: (token: strin
           <Button label="I have an access code" icon="key-outline" variant="secondary" onPress={() => { setProblem(null); setWithCode(true); }} accessibilityHint="Set up your sign-in, or add a business, with the code the business gave you" />
         </FadeIn>}
         <Text style={[type.small, styles.footer]}>{withCode ? "Your business gives you the code when they set you up. One sign-in works for every business you work for." : "Use the sign-in your business set you up with."}</Text>
+        <Text style={[type.small, styles.footer]}>By signing in you agree to our <Text accessibilityRole="link" onPress={openTerms} style={styles.legalLink}>Terms of service</Text> and <Text accessibilityRole="link" onPress={openPrivacyPolicy} style={styles.legalLink}>Privacy policy</Text>.</Text>
       </ScrollView>
     </KeyboardAvoidingView>
   </View>;
@@ -165,6 +167,7 @@ export function SignInScreen({ onSignedIn, notice }: { onSignedIn: (token: strin
 
 const styles = StyleSheet.create({
   forgot: { alignSelf: "flex-end", marginTop: -4 },
+  legalLink: { fontWeight: "700", color: colors.primaryText },
   forgotText: { fontSize: 13.5, fontWeight: "700", color: colors.primaryText },
   root: { flex: 1, backgroundColor: colors.background }, fill: { flex: 1 },
   hero: { backgroundColor: colors.brand, paddingBottom: 56, overflow: "hidden", borderBottomLeftRadius: 32, borderBottomRightRadius: 32 },

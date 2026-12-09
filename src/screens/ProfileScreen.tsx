@@ -10,6 +10,7 @@ import { FadeIn } from "../components/FadeIn";
 import { TabTitle } from "../components/Header";
 import { Icon, type IconName } from "../components/Icon";
 import { Pressy } from "../components/Pressy";
+import { openPrivacyPolicy, openTerms } from "../legal";
 import type { Route } from "../app-context";
 import type { TabKey } from "../components/TabBar";
 import { initials } from "../format";
@@ -120,6 +121,10 @@ export function ProfileScreen({ tabs = [] }: { tabs?: TabKey[] }) {
       <Button label={busy ? "Signing out…" : "Sign out"} icon="log-out-outline" variant="danger" loading={busy} onPress={confirmSignOut} />
     </FadeIn>
     <Pressy accessibilityRole="button" accessibilityLabel="Delete my account" onPress={() => push({ name: "delete-account" })} style={styles.deleteLink} hitSlop={6}><Text style={styles.deleteText}>Delete my account</Text></Pressy>
+    <View style={styles.legal}>
+      <Pressy accessibilityRole="link" accessibilityLabel="Privacy policy" onPress={openPrivacyPolicy} hitSlop={6}><Text style={styles.legalText}>Privacy policy</Text></Pressy>
+      <Pressy accessibilityRole="link" accessibilityLabel="Terms of service" onPress={openTerms} hitSlop={6}><Text style={styles.legalText}>Terms of service</Text></Pressy>
+    </View>
     <Text style={[type.small, styles.version]}>VivaWorkbench{host ? ` · ${host}` : ""}</Text>
   </ScrollView>;
 }
@@ -146,4 +151,6 @@ const styles = StyleSheet.create({
   section: { gap: space.sm },
   deleteLink: { alignSelf: "center", paddingVertical: space.xs },
   deleteText: { fontSize: 13.5, fontWeight: "700", color: colors.danger },
+  legal: { flexDirection: "row", justifyContent: "center", gap: space.lg },
+  legalText: { fontSize: 13, fontWeight: "600", color: colors.muted },
 });
