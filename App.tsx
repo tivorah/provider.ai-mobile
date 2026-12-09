@@ -12,6 +12,9 @@ import { FadeIn } from "./src/components/FadeIn";
 import { Icon } from "./src/components/Icon";
 import { SignInScreen } from "./src/screens/SignInScreen";
 import { colors, space } from "./src/theme";
+import { watchForCrashes } from "./src/crashReports";
+
+watchForCrashes();
 
 const SESSION_KEY = "provider_ai_worker_session";
 /** The business the worker last chose, for people who work for more than one. */

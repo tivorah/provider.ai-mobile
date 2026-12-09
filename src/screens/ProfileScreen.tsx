@@ -119,6 +119,7 @@ export function ProfileScreen({ tabs = [] }: { tabs?: TabKey[] }) {
     <FadeIn index={5}>
       <Button label={busy ? "Signing out…" : "Sign out"} icon="log-out-outline" variant="danger" loading={busy} onPress={confirmSignOut} />
     </FadeIn>
+    <Pressy accessibilityRole="button" accessibilityLabel="Delete my account" onPress={() => push({ name: "delete-account" })} style={styles.deleteLink} hitSlop={6}><Text style={styles.deleteText}>Delete my account</Text></Pressy>
     <Text style={[type.small, styles.version]}>VivaWorkbench{host ? ` · ${host}` : ""}</Text>
   </ScrollView>;
 }
@@ -143,4 +144,6 @@ const styles = StyleSheet.create({
   rowValue: { fontSize: 15, color: colors.ink },
   version: { textAlign: "center" },
   section: { gap: space.sm },
+  deleteLink: { alignSelf: "center", paddingVertical: space.xs },
+  deleteText: { fontSize: 13.5, fontWeight: "700", color: colors.danger },
 });

@@ -16,6 +16,7 @@ export type Route =
   | { name: "add-business" }
   | { name: "link-code" }
   | { name: "combine-sign-ins" }
+  | { name: "delete-account" }
   | { name: "payslip"; payslipId: string }
   /** Travel and expenses on a shift: see, change, add a receipt, or add something forgotten. */
   | { name: "claims"; shiftId: string; title?: string }

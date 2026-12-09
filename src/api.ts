@@ -237,6 +237,8 @@ export const workerApi = {
   login: (email: string, password: string) => request<{ token: string; user: Principal } | { twoStep: TwoStepChallenge }>("/v1/auth/mobile-login", { method: "POST", body: { email, password } }),
   verifyLoginCode: (challengeId: string, code: string) => request<{ token: string; user: Principal }>("/v1/auth/login/verify", { method: "POST", body: { challengeId, code } }),
   resendLoginCode: (challengeId: string) => request<{ expiresAt: string; resendAfter: number; sendsLeft: number }>("/v1/auth/login/resend", { method: "POST", body: { challengeId } }),
+  /** Forgot password: emails a reset link (it opens the web page to choose a new password). Same answer for any email. */
+  forgotPassword: (email: string) => request<{ sent: boolean; message: string }>("/v1/auth/password/forgot", { method: "POST", body: { email } }),
   me: (token: string) => request<Principal>("/v1/auth/me", {}, token),
   logout: async (token: string) => {
     const response = await send("/v1/auth/logout", { method: "POST" }, token, JSON_TIMEOUT_MS);
@@ -270,6 +272,9 @@ export const workerApi = {
     request<{ token: string; user: Principal }>("/v1/auth/access-code/sign-in", { method: "POST", body: { ...input, mobile: true } }),
   redeemCode: (token: string, code: string) => request<Principal & { alreadyMember?: boolean }>("/v1/auth/access-code/redeem", { method: "POST", body: { code } }, token),
 
+  /** Delete my account: whether it can be closed now, and closing it (the password again). */
+  closeAccountCheck: (token: string) => request<{ canClose: boolean; soleOwnerOf: string[] }>("/v1/me/close-account", {}, token),
+  closeAccount: (token: string, password: string) => request<{ closed: boolean }>("/v1/me/close-account", { method: "POST", body: { password } }, token),
   // Worker link codes, leaving a business, and combining two sign-ins (see the API's routes/worker-links.ts and routes/sign-in-merge.ts).
   myLinkCode: (token: string) => request<{ waiting?: { createdAt: string; expiresAt: string }; days: number }>("/v1/me/link-code", {}, token),
   makeLinkCode: (token: string) => request<{ code: string; createdAt: string; expiresAt: string }>("/v1/me/link-code", { method: "POST" }, token),

@@ -1,9 +1,9 @@
 {
   "expo": {
     "name": "VivaWorkbench",
-    "slug": "provider-ai-roster",
-    "scheme": "providerai",
-    "version": "0.1.0",
+    "slug": "vivaworkbench",
+    "scheme": "vivaworkbench",
+    "version": "1.0.0",
     "platforms": [
       "ios",
       "android"
@@ -12,14 +12,28 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "ai.provider.roster"
+      "bundleIdentifier": "com.vivaworkbench.app",
+      "buildNumber": "1",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
-      "package": "ai.provider.roster",
+      "package": "com.vivaworkbench.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
-      }
+      },
+      "versionCode": 1,
+      "permissions": [
+        "RECORD_AUDIO",
+        "CAMERA"
+      ],
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
     },
     "plugins": [
       "expo-secure-store",
@@ -40,6 +54,11 @@
       ],
       "expo-status-bar"
     ],
-    "icon": "./assets/icon.png"
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/vivaworkbench-mark.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    }
   }
 }

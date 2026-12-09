@@ -38,6 +38,8 @@ export function SignInScreen({ onSignedIn, notice }: { onSignedIn: (token: strin
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<ReturnType<typeof describe> | null>(null);
   const [withCode, setWithCode] = useState(false);
+  /** Forgot password: the email box, then "check your email". */
+  const [forgot, setForgot] = useState<null | "asking" | "sent">(null);
   const passwordRef = useRef<TextInputInstance>(null);
   const [challenge, setChallenge] = useState<TwoStepChallenge | null>(null);
   const [code, setCode] = useState("");
@@ -48,6 +50,13 @@ export function SignInScreen({ onSignedIn, notice }: { onSignedIn: (token: strin
     const timer = setTimeout(() => setWait((value) => value - 1), 1000);
     return () => clearTimeout(timer);
   }, [wait]);
+  async function askReset() {
+    if (busy || !/^\S+@\S+\.\S+$/.test(email.trim())) { setProblem({ tone: "danger", title: "Check your email", message: "Enter the email you sign in with." }); return; }
+    setBusy(true); setProblem(null);
+    try { await workerApi.forgotPassword(email.trim()); setForgot("sent"); }
+    catch (error) { setProblem(describe(error)); }
+    finally { setBusy(false); }
+  }
   const restart = () => { setChallenge(null); setCode(""); setCodeDone(false); setProblem(null); setPassword(""); };
 
   async function verify(value = code) {
@@ -115,6 +124,22 @@ export function SignInScreen({ onSignedIn, notice }: { onSignedIn: (token: strin
             <Button label={wait > 0 ? `Send a new code in ${wait}s` : "Send a new code"} icon="mail-outline" variant="secondary" disabled={wait > 0} onPress={resend} />
           </>}
           <Pressy accessibilityRole="button" onPress={restart} style={styles.back}><Text style={type.small}>Use a different account</Text></Pressy>
+        </FadeIn> : forgot ? <FadeIn key="forgot" style={[cardStyle, styles.card]}>
+          <Text style={type.eyebrow}>Password</Text>
+          <Text style={type.title}>{forgot === "sent" ? "Check your email" : "Reset your password"}</Text>
+          {forgot === "sent" ? <>
+            <Text style={type.body}>If {email.trim()} has a VivaWorkbench sign-in, a reset link is on its way. Open it on this phone or a computer, choose a new password, then sign in here with it.</Text>
+            <Text style={type.small}>The link works once, for an hour. Not there after a few minutes? Check your junk folder.</Text>
+            <Button label="Back to sign in" icon="log-in-outline" onPress={() => { setForgot(null); setProblem(null); setPassword(""); }} style={styles.submit} />
+            <Button label="Send it again" icon="mail-outline" variant="secondary" onPress={() => setForgot("asking")} />
+          </> : <>
+            <Text style={type.body}>Enter the email you sign in with. We'll send a link to choose a new password.</Text>
+            {problem ? <Banner tone={problem.tone} title={problem.title} message={problem.message} /> : null}
+            <TextField label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" autoComplete="email" textContentType="username" autoFocus
+              returnKeyType="send" onSubmitEditing={askReset} placeholder="you@organisation.com.au" />
+            <Button label={busy ? "Sending…" : "Send reset link"} icon="mail-outline" loading={busy} disabled={busy} onPress={askReset} style={styles.submit} />
+            <Pressy accessibilityRole="button" onPress={() => { setForgot(null); setProblem(null); }} style={styles.back}><Text style={type.small}>Back to sign in</Text></Pressy>
+          </>}
         </FadeIn> : withCode ? <FadeIn key="code" style={[cardStyle, styles.card]}><AccessCodeFlow onSignedIn={onSignedIn} onCancel={() => setWithCode(false)} /></FadeIn> : <FadeIn key="password" index={1} style={[cardStyle, styles.card]}>
           <Text style={type.eyebrow}>Sign in to your team</Text>
           <Text style={type.title}>Welcome back</Text>
@@ -127,17 +152,20 @@ export function SignInScreen({ onSignedIn, notice }: { onSignedIn: (token: strin
             trailing={<Pressy accessibilityRole="button" accessibilityLabel={showPassword ? "Hide password" : "Show password"} onPress={() => setShowPassword(!showPassword)} style={styles.eye} hitSlop={8}>
               <Icon name={showPassword ? "eye-off-outline" : "eye-outline"} size={20} color={colors.muted} />
             </Pressy>} />
+          <Pressy accessibilityRole="button" accessibilityLabel="Forgot your password?" onPress={() => { setProblem(null); setForgot("asking"); }} hitSlop={8} style={styles.forgot}><Text style={styles.forgotText}>Forgot your password?</Text></Pressy>
           <Button label={busy ? "Signing in…" : "Sign in"} icon="log-in-outline" loading={busy} disabled={!ready} onPress={submit} style={styles.submit} />
           <View style={styles.divider}><View style={styles.line} /><Text style={type.small}>New here?</Text><View style={styles.line} /></View>
           <Button label="I have an access code" icon="key-outline" variant="secondary" onPress={() => { setProblem(null); setWithCode(true); }} accessibilityHint="Set up your sign-in, or add a business, with the code the business gave you" />
         </FadeIn>}
-        <Text style={[type.small, styles.footer]}>{withCode ? "Your business gives you the code when they set you up. One sign-in works for every business you work for." : "Use the sign-in your business set you up with. Forgot your password? Ask your coordinator."}</Text>
+        <Text style={[type.small, styles.footer]}>{withCode ? "Your business gives you the code when they set you up. One sign-in works for every business you work for." : "Use the sign-in your business set you up with."}</Text>
       </ScrollView>
     </KeyboardAvoidingView>
   </View>;
 }
 
 const styles = StyleSheet.create({
+  forgot: { alignSelf: "flex-end", marginTop: -4 },
+  forgotText: { fontSize: 13.5, fontWeight: "700", color: colors.primaryText },
   root: { flex: 1, backgroundColor: colors.background }, fill: { flex: 1 },
   hero: { backgroundColor: colors.brand, paddingBottom: 56, overflow: "hidden", borderBottomLeftRadius: 32, borderBottomRightRadius: 32 },
   blobOne: { position: "absolute", width: 260, height: 260, borderRadius: 130, backgroundColor: "#ff8a47", top: -90, right: -80, opacity: 0.7 },
