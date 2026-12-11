@@ -101,6 +101,7 @@ export function ProfileScreen({ tabs = [] }: { tabs?: TabKey[] }) {
     </FadeIn>
     <FadeIn index={3}><Link icon="link-outline" title="Your link code" hint="Give it to another business so they can add you" onPress={() => push({ name: "link-code" })} /></FadeIn>
     <FadeIn index={3}><Link icon="git-merge-outline" title="Combine sign-ins" hint="Got a second sign-in with another email? Move it into this one" onPress={() => push({ name: "combine-sign-ins" })} /></FadeIn>
+    <FadeIn index={4}><Link icon="library-outline" title="Policies" hint="Policies and procedures to read and confirm" onPress={() => push({ name: "policies" })} /></FadeIn>
     {extra.map((item) => <FadeIn key={item.title} index={4}><Link icon={item.icon} title={item.title} hint={item.hint} onPress={() => push(item.route)} /></FadeIn>)}
     {can.worksShifts ? <FadeIn index={4}>
       <Pressy accessibilityRole="button" accessibilityLabel="When I can work" accessibilityHint="Set your weekly hours and days you're away, so shifts are only offered when you can work" onPress={() => push({ name: "availability" })} scaleTo={0.98} style={[styles.link]}>

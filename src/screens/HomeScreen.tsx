@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Alert, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
-import { creditsApi, errorMessage, teamApi, workerApi, type AiCreditsBrief, type AppNotification, type BotPresence, type ParticipantSummary, type PaySummary, type RosterShift, type Shift, type ShiftOffer, type StaffMember } from "../api";
+import { creditsApi, documentsApi, errorMessage, teamApi, workerApi, type AiCreditsBrief, type AppNotification, type BotPresence, type ParticipantSummary, type PaySummary, type RosterShift, type Shift, type ShiftOffer, type StaffMember } from "../api";
 import { useNavigation, useSession, type Route } from "../app-context";
 import { Banner } from "../components/Banner";
 import { AiCreditsCard } from "../components/AiCreditsCard";
@@ -56,6 +56,8 @@ export function HomeScreen({ returnedNotes = 0 }: { returnedNotes?: number }) {
   const [clients, setClients] = useState<ParticipantSummary[] | null>(null);
   const [busy, setBusy] = useState("");
   const [problem, setProblem] = useState("");
+  /** Policies this person is asked to read and hasn't confirmed yet. */
+  const [policiesToRead, setPoliciesToRead] = useState(0);
 
   const load = useCallback(async () => {
     const today = new Date(startOfDay());
@@ -66,6 +68,7 @@ export function HomeScreen({ returnedNotes = 0 }: { returnedNotes?: number }) {
       can.worksShifts ? workerApi.paySummary(token).then(setPay).catch(() => undefined) : Promise.resolve(),
       can.seesBots ? teamApi.bots(token).then((value) => setBots(value.bots)).catch(() => setBots([])) : Promise.resolve(),
       can.seesAiCredits ? (setCreditsLoading(true), creditsApi.summary(token).then(setCredits).catch(() => setCredits(null)).finally(() => setCreditsLoading(false))) : Promise.resolve(),
+      documentsApi.mine(token).then((value) => setPoliciesToRead(value.data.filter((item) => item.state === "to_read" || item.state === "overdue").length)).catch(() => undefined),
       work.refresh(),
     ]);
   }, [can, token, work]);
@@ -294,6 +297,7 @@ export function HomeScreen({ returnedNotes = 0 }: { returnedNotes?: number }) {
         {can.seesParticipants ? <Tile icon="heart-outline" label="Participants" hint="Contacts and alerts" onPress={() => push({ name: "participants" })} /> : null}
         {can.seesAllIncidents ? <Tile icon="alert-circle-outline" label="Incidents" hint={waiting.toNotify ? `${waiting.toNotify} to tell the Commission` : "Reports to review"} count={(waiting.incidents ?? 0) + (waiting.toNotify ?? 0)} tone={waiting.toNotify ? "danger" : "neutral"} onPress={() => push({ name: "incidents-review" })} /> : null}
         {can.seesBots ? <Tile icon="sparkles-outline" label="Bots" hint={botsNeeding ? "Waiting on you" : "What they did today"} count={botsNeeding} onPress={() => push({ name: "bots" })} /> : null}
+        <Tile icon="library-outline" label="Policies" hint={policiesToRead ? "Waiting for you to read" : "Policies and procedures"} count={policiesToRead} tone={policiesToRead ? "danger" : "neutral"} onPress={() => push({ name: "policies" })} />
         {can.worksShifts ? <Tile icon="shield-checkmark-outline" label="My incident reports" hint="Where each is up to" onPress={() => push({ name: "my-incidents" })} /> : null}
       </TileGrid>
     </FadeIn>

@@ -52,7 +52,8 @@
           "cameraPermission": "Allow VivaWorkbench to take photos of receipts for your expense claims."
         }
       ],
-      "expo-status-bar"
+      "expo-status-bar",
+      "expo-sharing"
     ],
     "icon": "./assets/icon.png",
     "splash": {

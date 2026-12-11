@@ -23,6 +23,8 @@ export interface Abilities {
   seesAllIncidents: boolean;
   managesIncidents: boolean;
   seesTeam: boolean;
+  /** Adds someone who already uses VivaWorkbench elsewhere, with their link code. */
+  addsWorkers: boolean;
   seesParticipants: boolean;
   seesBots: boolean;
   /** This month's AI credits (owners, administrators and roles given the permission). */
@@ -48,6 +50,7 @@ export function abilities(principal: Principal): Abilities {
     seesAllIncidents: has("compliance", "read") || admin,
     managesIncidents: has("compliance", "manage"),
     seesTeam: has("workforce", "read"),
+    addsWorkers: has("workforce", "manage") || has("access", "manage"),
     seesParticipants: has("participants", "read"),
     seesBots: admin,
     seesAiCredits: has("ai_usage", "read"),

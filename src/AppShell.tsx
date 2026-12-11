@@ -16,6 +16,8 @@ import { CombineSignInsScreen } from "./screens/CombineSignInsScreen";
 import { DeleteAccountScreen } from "./screens/DeleteAccountScreen";
 import { LinkCodeScreen } from "./screens/LinkCodeScreen";
 import { PayScreen } from "./screens/PayScreen";
+import { PoliciesScreen, PolicyDetailScreen } from "./screens/PoliciesScreen";
+import { AddWorkerScreen } from "./screens/AddWorkerScreen";
 import { PayslipScreen } from "./screens/PayslipScreen";
 import { ClaimsScreen } from "./screens/ClaimsScreen";
 import { ProfileScreen } from "./screens/ProfileScreen";
@@ -73,6 +75,9 @@ function renderRoute(route: Route) {
     case "link-code": return <LinkCodeScreen />;
     case "combine-sign-ins": return <CombineSignInsScreen />;
     case "delete-account": return <DeleteAccountScreen />;
+    case "policies": return <PoliciesScreen />;
+    case "policy": return <PolicyDetailScreen documentId={route.documentId} />;
+    case "add-worker": return <AddWorkerScreen onAdded={route.onAdded} />;
     case "payslip": return <PayslipScreen payslipId={route.payslipId} />;
     case "availability": return <AvailabilityScreen />;
     case "claims": return <ClaimsScreen shiftId={route.shiftId} title={route.title} />;

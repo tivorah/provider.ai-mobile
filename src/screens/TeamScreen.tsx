@@ -61,6 +61,11 @@ export function TeamScreen({ pushed }: { pushed?: boolean }) {
       <View style={styles.fill}><Text style={styles.linkTitle}>Participants</Text><Text style={type.small}>Contacts, alerts and next shifts</Text></View>
       <Icon name="chevron-forward" size={18} color={colors.subtle} />
     </Pressy> : null}
+    {can.addsWorkers ? <Pressy accessibilityRole="button" accessibilityLabel="Add a worker by code" onPress={() => push({ name: "add-worker", onAdded: () => void load() })} scaleTo={0.98} style={styles.link}>
+      <View style={styles.linkIcon}><Icon name="key-outline" size={18} color={colors.primaryText} /></View>
+      <View style={styles.fill}><Text style={styles.linkTitle}>Add a worker by code</Text><Text style={type.small}>For someone already on VivaWorkbench with another business</Text></View>
+      <Icon name="chevron-forward" size={18} color={colors.subtle} />
+    </Pressy> : null}
     {error && people ? <Banner tone="danger" message={error} /> : null}
   </View>;
 

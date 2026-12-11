@@ -17,6 +17,11 @@ export type Route =
   | { name: "link-code" }
   | { name: "combine-sign-ins" }
   | { name: "delete-account" }
+  /** Policies and procedures: read and confirm; the register for people who look after compliance. */
+  | { name: "policies" }
+  | { name: "policy"; documentId: string }
+  /** Add someone who already uses VivaWorkbench elsewhere, with their link code. */
+  | { name: "add-worker"; onAdded?: () => void }
   | { name: "payslip"; payslipId: string }
   /** Travel and expenses on a shift: see, change, add a receipt, or add something forgotten. */
   | { name: "claims"; shiftId: string; title?: string }

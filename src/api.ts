@@ -392,3 +392,59 @@ export const teamApi = {
   bots: (token: string) => request<{ manager?: boolean; bots: BotPresence[] }>("/v1/bots/presence", {}, token),
   botRuns: (token: string, botId: string) => request<BotRun[]>(`/v1/bots/${botId}/runs`, {}, token),
 };
+
+// ── Policies and procedures (document control; see the API's routes/documents.ts) ──
+export type DocumentKind = "policy" | "procedure" | "form" | "guide" | "plan" | "other";
+export type DocumentArea = "governance" | "rights" | "supports" | "environment" | "workforce" | "incidents" | "risk" | "clinical" | "privacy" | "other";
+export type DocumentStatus = "draft" | "active" | "archived";
+export type DocumentReviewState = "not_set" | "overdue" | "due_soon" | "ok";
+export type DocumentReadState = "acknowledged" | "overdue" | "to_read" | "not_needed";
+export interface DocumentFile { id: string; versionNo: number; fileName: string; sizeBytes: number; needsAcknowledgement: boolean; publishedAt: string }
+/** A document in the library, as this person sees it. */
+export interface MyDocument {
+  id: string; reference: string; title: string; kind: DocumentKind; area: DocumentArea; summary?: string; ownerName?: string; current?: DocumentFile; nextReviewOn?: string;
+  mine: boolean; state: DocumentReadState; openedAt?: string; acknowledgedAt?: string; dueAt?: string;
+}
+/** A document on the register (people who look after compliance). */
+export interface RegisterDocument {
+  id: string; reference: string; title: string; kind: DocumentKind; area: DocumentArea; summary?: string; status: DocumentStatus;
+  ownerName?: string; reviewMonths: number; nextReviewOn?: string; lastReviewedOn?: string; reviewState: DocumentReviewState; acknowledgeWithinDays: number;
+  current?: DocumentFile; required?: { versionNo: number; publishedAt: string };
+  readers: { required: number; acknowledged: number; opened: number; overdue: number; percent: number }; updatedAt: string;
+}
+export interface DocumentReader { userId: string; name: string; role: string; state: DocumentReadState; openedAt?: string; acknowledgedAt?: string; acknowledgedVersionNo?: number; dueAt?: string }
+export interface RegisterDocumentDetail extends RegisterDocument { people: DocumentReader[]; today: string; versions: Array<{ id: string; versionNo: number; status: "draft" | "published" | "superseded"; fileName: string; contentType: string; publishedAt?: string }> }
+
+const documentPath = (id: string, rest = "") => `/v1/documents/${encodeURIComponent(id)}${rest}`;
+export const documentsApi = {
+  access: (token: string) => request<{ read: boolean; manage: boolean; ready: boolean; emailReady: boolean }>("/v1/documents/access", {}, token),
+  mine: async (token: string) => {
+    const response = await send("/v1/documents/mine", { method: "GET" }, token, JSON_TIMEOUT_MS);
+    return parse<{ data: MyDocument[]; meta: { today: string } }>(response, token, "page");
+  },
+  register: async (token: string) => {
+    const response = await send("/v1/documents", { method: "GET" }, token, JSON_TIMEOUT_MS);
+    return parse<{ data: RegisterDocument[]; meta: { today: string; manage: boolean } }>(response, token, "page");
+  },
+  get: (token: string, id: string) => request<RegisterDocumentDetail>(documentPath(id), {}, token),
+  acknowledge: (token: string, id: string) => request<{ versionId: string; versionNo: number; acknowledgedAt: string }>(documentPath(id, "/acknowledge"), { method: "POST" }, token),
+  remind: (token: string, id: string) => request<{ sent: number; failed: number }>(documentPath(id, "/remind"), { method: "POST" }, token),
+  reviewed: (token: string, id: string) => request<RegisterDocumentDetail>(documentPath(id, "/reviewed"), { method: "POST", body: {} }, token),
+  /** The file's address. Opening it records that this person opened the version in use. */
+  fileUrl: (id: string, versionId: string) => `${baseUrl ?? ""}${documentPath(id, `/versions/${encodeURIComponent(versionId)}/download`)}`,
+};
+
+// ── Add a worker by code (the business's side of link codes) ──
+export interface WorkerLinkPreview {
+  firstName: string; lastName: string; /** Masked: a•••s@gmail.com */ email: string; expiresAt: string;
+  membership: "active" | "suspended" | "none";
+  tiedRecord?: { id: string; name: string };
+  suggestions: Array<{ id: string; name: string; email: string; jobTitle: string; status: string; reason: "email" | "name" }>;
+  atLimit: boolean;
+}
+export type WorkerLinkChoice = { employeeId: string } | { newWorker: { jobTitle: string; employmentType: string; status: "active" | "onboarding" } };
+export const workerLinksApi = {
+  check: (token: string, code: string) => request<WorkerLinkPreview>("/v1/workers/link-code/check", { method: "POST", body: { code } }, token),
+  accept: (token: string, input: { code: string } & WorkerLinkChoice) =>
+    request<{ employeeId: string; name: string; created: boolean; joined: boolean; reactivated: boolean; emailed: boolean }>("/v1/workers/link-code/accept", { method: "POST", body: input }, token),
+};
